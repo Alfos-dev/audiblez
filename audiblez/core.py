@@ -318,7 +318,7 @@ def create_m4b(chapter_files, filename, cover_image, output_folder):
         cover_file_path = Path(output_folder) / 'cover'
         with open(cover_file_path, 'wb') as f:
             f.write(cover_image)
-        cover_image_args = ["-i", f'{cover_file_path}', "-map", "0:a", "-map", "2:v"]
+        cover_image_args = ["-i", f'{cover_file_path}', "-map", "2:v"]
     else:
         cover_image_args = []
 
