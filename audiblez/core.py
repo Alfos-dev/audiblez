@@ -298,7 +298,12 @@ def concat_wavs_with_ffmpeg(chapter_files, output_folder, filename):
         for wav_file in chapter_files:
             f.write(f"file '{wav_file}'\n")
     concat_file_path = Path(output_folder) / filename.replace('.epub', '.tmp.mp4')
-    subprocess.run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', wav_list_txt, '-c', 'copy', concat_file_path])
+    # Re-encode to stereo AAC: mono only plays on the left channel in many
+    # players, and PCM made the files huge. Stereo is created by duplicating
+    # the mono channel (pan to both sides). 'aac' (native encoder) is used
+    # instead of 'libfdk_aac' so it works on stock ffmpeg builds.
+    subprocess.run(['ffmpeg', '-y', '-f', 'concat', '-safe', '0', '-i', wav_list_txt,
+                    '-c:a', 'aac', '-b:a', '192k', '-ac', '2', concat_file_path])
     Path(wav_list_txt).unlink()
     return concat_file_path
 
